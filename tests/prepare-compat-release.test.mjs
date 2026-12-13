@@ -187,7 +187,7 @@ test('regenerates exact release-age exceptions from the accepted lock graph', ()
  for (const invalid of [source.replace(/^\$PackageSpec.*\n/mu, ''), source.replace('@1.15.0', '@1.14.0'), source + "$PackageSpec = 'dsh-codex-subscription@1.15.0'\n"]) assert.throws(() => rewriteBoundedVersions(invalid, update, 'dsh-codex.ps1'), /PackageSpec/u)
 })
 
-test('current repository prepares compatibility artifacts only after internal development is finalized', () => {
+test('current repository prepares compatibility artifacts only after internal development is finalized', { skip: /-veewo\.\d+$/.test(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version) ? 'fork builds do not run the upstream compat autopilot' : false }, () => {
  const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
  const state = { manifest: JSON.parse(read('package.json')), compatibility: JSON.parse(read('compatibility.json')), documentedVersion: read('README.md').match(/dsh-codex-subscription@(\d+\.\d+\.\d+)/u)?.[1] }
  const current = state.compatibility.latestTested

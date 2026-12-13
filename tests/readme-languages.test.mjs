@@ -62,7 +62,7 @@ test('all README languages retain navigation, installation commands, media and s
   }
 })
 
-test('compatibility rechecks update every existing language and still work on older two-README tags', () => {
+test('compatibility rechecks update every existing language and still work on older two-README tags', { skip: /-veewo\.\d+$/.test(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version) ? 'fork builds do not run the upstream compat autopilot' : false }, () => {
   for (const [readmes, preview] of [[files.slice(0, 2), false], [files, false], [files, true]]) {
     const tmp = mkdtempSync(join(tmpdir(), 'dsh-readme-'))
     try {

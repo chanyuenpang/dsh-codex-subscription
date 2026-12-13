@@ -31,6 +31,8 @@ function isPreviewVersion(version) {
 function nextStableVersion(version) {
   const parsed = parseVersion(version)
   if (parsed.prerelease.length > 0) {
+    // Fork builds (-veewo.N) track the stable core they were cut from.
+    if (parsed.prerelease[0] === 'veewo') return parsed.core.join('.')
     if (parsed.prerelease[0] !== 'beta') throw new Error(`unsupported plugin prerelease: ${version}`)
     return parsed.core.join('.')
   }

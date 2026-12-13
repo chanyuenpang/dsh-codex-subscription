@@ -115,7 +115,7 @@ test('release is a prebuilt, documented, removable DSH bundle', () => {
   assert.equal([...included].some(path => path.startsWith('docs/assets')), false, 'README screenshots stay on GitHub and out of the runtime package')
   assert.equal(pkg.name, 'dsh-codex-subscription')
   // Internal dev packages can enter main without changing the documented stable install or release channel.
-  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-(?:beta|dev)\.\d+)?$/u)
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-(?:beta|dev|veewo)\.\d+)?$/u)
   assert.equal(pkg.homepage, 'https://github.com/WSL043/dsh-codex-subscription')
   assert.equal('prepare' in pkg.scripts, false, 'GitHub installs use committed build output')
   assert.equal(pkg.dependencies?.['@earendil-works/pi-ai'], undefined)
@@ -182,7 +182,10 @@ test('Windows manager updates from a checksum-verified immutable release asset',
   const manager = text('dsh-codex.ps1')
   const managedVersion = manager.match(/\$PackageVersion = '(\d+\.\d+\.\d+)'/u)?.[1]
   assert.match(managedVersion ?? '', /^\d+\.\d+\.\d+$/u)
-  if (manifest.version.includes('-')) {
+  if (/-veewo\.\d+$/u.test(manifest.version)) {
+    // Fork builds keep the manager on the upstream stable they track.
+    assert.equal(managedVersion, manifest.version.replace(/-veewo\.\d+$/u, ''), 'fork build keeps the manager on its upstream stable')
+  } else if (manifest.version.includes('-')) {
     // During a preview beta the manager stays on the last stable release.
     assert.ok(compareVersions(managedVersion, manifest.version) < 0, `stable release manager must stay behind ${manifest.version}`)
   } else {
@@ -382,7 +385,10 @@ test('README install and update examples pin the same released version in every 
   const readmes = ['README.md', ...['zh-CN', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'].map(locale => `README.${locale}.md`)]
   const installVersion = readme => readme.match(/```text\s+dsh-codex-subscription@([\d.]+)\s+```/u)?.[1]
   const pinned = installVersion(text('README.md'))
-  if (manifest.version.includes('-')) {
+  if (/-veewo\.\d+$/u.test(manifest.version)) {
+    // Fork builds document the upstream stable they were cut from.
+    assert.equal(pinned, manifest.version.replace(/-veewo\.\d+$/u, ''))
+  } else if (manifest.version.includes('-')) {
     // Preview plugin releases keep the public installation examples pinned to a stable version.
     assert.match(pinned, /^\d+\.\d+\.\d+$/u)
     assert.ok(compareVersions(pinned, manifest.version) < 0)
